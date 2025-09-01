@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Stethoscope</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success { background-color: #e7f3e7; }
+        .error { background-color: #f3e7e7; }
+    </style>
+</head>
+<body>
+    <h1>Smart Stethoscope Analysis</h1>
+    <div class="container">
+        <form id="uploadForm">
+            <h2>Upload Audio Recording</h2>
+            <input type="file" accept="audio/wav" required>
+            <button type="submit">Analyze</button>
+        </form>
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const file = e.target.querySelector('input[type="file"]').files[0];
+            const formData = new FormData();
+            formData.append('audio', file);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                
+                if (data.error) {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `Error: ${data.error}`;
+                } else {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `Prediction: ${data.prediction}`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        };
+    </script>
+</body>
+</html>

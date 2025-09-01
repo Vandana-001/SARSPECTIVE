@@ -1,0 +1,6 @@
+__pycache__
+*.pyc
+received_audio/
+esp32_audio.wav
+*.ino
+yamnet_transfer_model.keras
